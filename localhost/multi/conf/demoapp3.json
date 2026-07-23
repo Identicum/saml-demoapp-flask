@@ -1,0 +1,4 @@
+{
+  "display_name": "DemoApp3",
+  "idp_metadata_url": "http://idp:8080/realms/demorealm/protocol/saml/descriptor"
+}

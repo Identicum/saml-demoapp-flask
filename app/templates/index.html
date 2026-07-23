@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html style="height: -webkit-fill-available; background-color: #eafcec;">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>saml-demoapp-flask | {{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+  </head>
+  <body style="background: url({{ url_for('static', filename='img/logo.png') }}) no-repeat center; height: -webkit-fill-available;">
+    <div class="navbar" style="background: white;">
+      <div class="container">
+        <div class="navbar-header" style="height: fit-content; overflow: hidden;">
+          <a class="navbar-brand" rel="home" href="#" title="Identicum">
+            <img style="max-width:300px; height: 100px; margin-right: 0px" src="{{ url_for('static', filename='img/logo.png') }}">
+            <span style="color: #3fac40">| {{ app_name }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div style="height: 600px; text-align: center; display: grid;">
+      <a id="login-button" style="height: 3rem; width: 7rem; grid-column-start: 2; grid-row-end: 4; grid-row-start: 4; padding-top: 10px; align-self: end; background-color: #3fac40; color: white; text-decoration: none; border-radius: 4px; line-height: 3rem;" href="{{ login_url }}">Login</a>
+    </div>
+  </body>
+</html>

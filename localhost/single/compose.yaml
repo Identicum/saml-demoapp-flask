@@ -1,0 +1,43 @@
+name: saml-demoapp-flask-single
+
+services:
+  idp:
+    container_name: idp
+    image: ghcr.io/identicum/keycloak:26.6
+    restart: always
+    pull_policy: always
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - 8080:8080
+
+  idp_setup:
+    container_name: idp_setup
+    image: ghcr.io/identicum/sherpa-deploy:latest
+    pull_policy: always
+    volumes:
+      - ./keycloak-objects/:/usr/home/
+    command: "./apply.sh"
+    depends_on:
+      idp:
+        condition: service_healthy
+
+  demoapp:
+    container_name: demoapp
+    image: ghcr.io/identicum/saml-demoapp-flask:latest
+    restart: always
+    # pull_policy: always
+    ports:
+      - 80:5000
+    environment:
+      - LOG_LEVEL=TRACE
+      - DEMOAPP_MODE=single
+      - DEMOAPP_APP_NAME=demoapp1
+      - DEMOAPP_DISPLAY_NAME=DemoApp1
+      - FLASK_SECRET_KEY=local-dev-secret
+      - SAML_SP_BASE_URL=http://demoapp1
+      - SAML_IDP_METADATA_URL=http://idp:8080/realms/demorealm/protocol/saml/descriptor
+    depends_on:
+      idp_setup:
+        condition: service_completed_successfully

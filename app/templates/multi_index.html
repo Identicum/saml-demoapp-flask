@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html style="height: -webkit-fill-available; background-color: #eafcec;">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>saml-demoapp-flask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+  </head>
+  <body style="height: -webkit-fill-available;">
+    <div class="navbar" style="background: white;">
+      <div class="container">
+        <div class="navbar-header" style="height: fit-content; overflow: hidden;">
+          <a class="navbar-brand" rel="home" href="#" title="Identicum">
+            <img style="max-width:300px; height: 100px; margin-right: 0px" src="{{ url_for('static', filename='img/logo.png') }}">
+            <span style="color: #3fac40">| saml-demoapp-flask</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div style="max-width: 400px; margin: 60px auto; text-align: center;">
+      <h3>Demo apps</h3>
+      <ul style="list-style: none; padding: 0;">
+        {% for app in apps %}
+        <li style="margin: 10px 0;">
+          <a href="{{ app.url }}" style="color: #3fac40; font-size: 1.2em; text-decoration: none;">{{ app.display_name }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </body>
+</html>

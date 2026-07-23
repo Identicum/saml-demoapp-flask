@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>saml-demoapp-flask | {{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <style>
+      body { font-family: sans-serif; margin: 0; }
+      .navbar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px 20px; }
+      .navbar img { max-width: 220px; }
+      .logout-link { color: #3fac40; text-decoration: none; }
+      .container { padding: 20px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background-color: #3fac40; color: white; }
+      pre { background: #f4f4f4; padding: 15px; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; }
+      h3 { color: #3fac40; }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Identicum">
+      <div>
+        <b>{{ name_id }}</b>
+        <a class="logout-link" href="{{ logout_url }}" style="margin-left: 15px;">Logout</a>
+      </div>
+    </div>
+    <div class="container">
+      <h3>NameID</h3>
+      <p>{{ name_id }} ({{ name_id_format }})</p>
+
+      <h3>SAML Attributes</h3>
+      {% if attributes %}
+      <table>
+        <thead>
+          <tr><th>Attribute</th><th>Value(s)</th></tr>
+        </thead>
+        <tbody>
+          {% for key, values in attributes.items() %}
+          <tr>
+            <td>{{ key }}</td>
+            <td>{{ values | join(', ') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p>No attributes in the assertion.</p>
+      {% endif %}
+
+      <h3>Assertion XML</h3>
+      <pre>{{ assertion_xml }}</pre>
+
+      <h3>Assertion (base64, raw SAMLResponse)</h3>
+      <pre>{{ assertion_b64 }}</pre>
+    </div>
+  </body>
+</html>

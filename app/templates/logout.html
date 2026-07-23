@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>saml-demoapp-flask | {{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+  </head>
+  <body>
+    <div style="text-align: center; margin-top: 100px;">
+      {% if errors %}
+        <p style="color: #b00;">Logout error: {{ errors | join(', ') }}</p>
+      {% else %}
+        <p style="color: #3fac40;">Successfully logged out.</p>
+      {% endif %}
+      <a href="{{ login_url }}" style="color: #3fac40;">Log in again</a>
+    </div>
+  </body>
+</html>
