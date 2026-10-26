@@ -24,7 +24,7 @@ def _security_settings():
         "wantAssertionsEncrypted": _env_bool("SAML_SECURITY_WANT_ASSERTIONS_ENCRYPTED"),
         "wantNameIdEncrypted": _env_bool("SAML_SECURITY_WANT_NAMEID_ENCRYPTED"),
         "signatureAlgorithm": os.environ.get("SAML_SECURITY_SIGNATURE_ALGORITHM", "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"),
-        "digestAlgorithm": os.environ.get("SAML_SECURITY_DIGEST_ALGORITHM", "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"),
+        "digestAlgorithm": os.environ.get("SAML_SECURITY_DIGEST_ALGORITHM", "http://www.w3.org/2001/04/xmlenc#sha256"),
         # python3-saml's settings validator rejects bare hostnames like "idp" or "demoapp1"
         # (no dot, not "localhost") unless this is set. Our docker-compose demos rely on
         # single-word service names, so default it on.
