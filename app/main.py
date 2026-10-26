@@ -115,13 +115,19 @@ def register_app(app_name, settings, url_prefix):
     def attrs():
         if not session_get("name_id"):
             return redirect(url_for(f"{app_name}.index"))
-        assertion_xml = minidom.parseString(session_get("assertion_xml")).toprettyxml(indent="  ")
+        assertion_dom = minidom.parseString(session_get("assertion_xml"))
+        friendly_names = {
+            attr.getAttribute("Name"): attr.getAttribute("FriendlyName")
+            for attr in assertion_dom.getElementsByTagNameNS("urn:oasis:names:tc:SAML:2.0:assertion", "Attribute")
+        }
+        assertion_xml = assertion_dom.toprettyxml(indent="  ")
         return render_template(
             "attrs.html",
             app_name=display_name,
             name_id=session_get("name_id"),
             name_id_format=session_get("name_id_format"),
             attributes=session_get("attributes"),
+            friendly_names=friendly_names,
             assertion_xml=assertion_xml,
             assertion_b64=session_get("assertion_b64"),
             logout_url=url_for(f"{app_name}.logout"),

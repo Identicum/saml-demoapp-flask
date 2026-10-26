@@ -34,12 +34,13 @@
       {% if attributes %}
       <table>
         <thead>
-          <tr><th>Attribute</th><th>Value(s)</th></tr>
+          <tr><th>Attribute</th><th>FriendlyName</th><th>Value(s)</th></tr>
         </thead>
         <tbody>
           {% for key, values in attributes.items() %}
           <tr>
             <td>{{ key }}</td>
+            <td>{{ friendly_names.get(key, '') }}</td>
             <td>{{ values | join(', ') }}</td>
           </tr>
           {% endfor %}

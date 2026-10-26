@@ -3,7 +3,7 @@ name: saml-demoapp-flask-single
 services:
   idp:
     container_name: idp
-    image: ghcr.io/identicum/keycloak:26.6
+    image: ghcr.io/identicum/keycloak:26.8
     restart: always
     pull_policy: always
     environment:
@@ -38,6 +38,10 @@ services:
       - FLASK_SECRET_KEY=local-dev-secret
       - SAML_SP_BASE_URL=http://demoapp1
       - SAML_IDP_METADATA_URL=http://idp:8080/realms/demorealm/protocol/saml/descriptor
+      # Auto-reload on code changes in the mounted ../../app/ folder
+      - FLASK_DEBUG=1
+    volumes:
+      - ../../app/:/app/
     depends_on:
       idp_setup:
         condition: service_completed_successfully
