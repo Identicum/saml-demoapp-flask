@@ -62,8 +62,25 @@ def log_app_settings(app_name, settings):
         logger.error("[{}] INVALID SAML SETTINGS, requests to this app will fail: {}", app_name, e)
 
 
+def blueprint_name_for(app_name):
+    """
+    Flask blueprint names may not contain dots, but app names (conf file names)
+    may, e.g. 'my.app.json'. Use a dot-free, unique name for the blueprint
+    (only used internally for url_for endpoints); the URL prefix and session
+    keys keep the original app name.
+    """
+    base = app_name.replace(".", "_")
+    name = base
+    suffix = 2
+    while name in app.blueprints:
+        name = f"{base}_{suffix}"
+        suffix += 1
+    return name
+
+
 def register_app(app_name, settings, url_prefix):
-    bp = Blueprint(app_name, __name__, url_prefix=url_prefix)
+    bp_name = blueprint_name_for(app_name)
+    bp = Blueprint(bp_name, __name__, url_prefix=url_prefix)
     display_name = settings["display_name"]
     session_prefix = f"{app_name}:"
 
@@ -77,13 +94,13 @@ def register_app(app_name, settings, url_prefix):
     @bp.route("/")
     def index():
         if session_get("name_id"):
-            return redirect(url_for(f"{app_name}.attrs"))
-        return render_template("index.html", app_name=display_name, login_url=url_for(f"{app_name}.login"))
+            return redirect(url_for(f"{bp_name}.attrs"))
+        return render_template("index.html", app_name=display_name, login_url=url_for(f"{bp_name}.login"))
 
     @bp.route("/saml/login")
     def login():
         auth = OneLogin_Saml2_Auth(prepare_flask_request(request), old_settings=settings["saml"])
-        redirect_url = auth.login(return_to=url_for(f"{app_name}.attrs", _external=True))
+        redirect_url = auth.login(return_to=url_for(f"{bp_name}.attrs", _external=True))
         logger.debug("[{}] SAMLRequest (AuthnRequest) sent to the IdP:\n{}", app_name, auth.get_last_request_xml())
         return redirect(redirect_url)
 
@@ -109,12 +126,12 @@ def register_app(app_name, settings, url_prefix):
         relay_state = request.form.get("RelayState")
         if relay_state and relay_state != request.url:
             return redirect(relay_state)
-        return redirect(url_for(f"{app_name}.attrs"))
+        return redirect(url_for(f"{bp_name}.attrs"))
 
     @bp.route("/saml/attrs")
     def attrs():
         if not session_get("name_id"):
-            return redirect(url_for(f"{app_name}.index"))
+            return redirect(url_for(f"{bp_name}.index"))
         assertion_dom = minidom.parseString(session_get("assertion_xml"))
         friendly_names = {
             attr.getAttribute("Name"): attr.getAttribute("FriendlyName")
@@ -130,7 +147,7 @@ def register_app(app_name, settings, url_prefix):
             friendly_names=friendly_names,
             assertion_xml=assertion_xml,
             assertion_b64=session_get("assertion_b64"),
-            logout_url=url_for(f"{app_name}.logout"),
+            logout_url=url_for(f"{bp_name}.logout"),
         )
 
     @bp.route("/saml/logout")
@@ -145,7 +162,7 @@ def register_app(app_name, settings, url_prefix):
                 name_id=name_id,
                 session_index=session_index,
                 name_id_format=name_id_format,
-                return_to=url_for(f"{app_name}.index", _external=True),
+                return_to=url_for(f"{bp_name}.index", _external=True),
             )
         )
 
@@ -154,7 +171,7 @@ def register_app(app_name, settings, url_prefix):
         auth = OneLogin_Saml2_Auth(prepare_flask_request(request), old_settings=settings["saml"])
         auth.process_slo(delete_session_cb=session_clear)
         errors = auth.get_errors()
-        return render_template("logout.html", app_name=display_name, errors=errors, login_url=url_for(f"{app_name}.index"))
+        return render_template("logout.html", app_name=display_name, errors=errors, login_url=url_for(f"{bp_name}.index"))
 
     @bp.route("/saml/metadata")
     def metadata():
@@ -172,11 +189,18 @@ def register_app(app_name, settings, url_prefix):
 logger.info("saml-demoapp-flask starting in DEMOAPP_MODE='{}'", DEMOAPP_MODE)
 
 if DEMOAPP_MODE == "multi":
-    conf_files = sorted(glob.glob(os.path.join(DEMOAPP_CONF_DIR, "*.json")))
-    logger.info("Loading multi-mode conf files from '{}': {}", DEMOAPP_CONF_DIR, conf_files)
-    if not conf_files:
-        logger.warning("DEMOAPP_MODE=multi but no .json files found in {}", DEMOAPP_CONF_DIR)
     registered_apps = []
+    conf_files = []
+    if not os.environ.get("DEMOAPP_BASE_URL", "").strip():
+        logger.warn(
+            "DEMOAPP_MODE=multi but DEMOAPP_BASE_URL is not set; no demo apps will be loaded. "
+            "Set DEMOAPP_BASE_URL to the URL the browser uses to reach this container (e.g. http://demoapps) and restart."
+        )
+    else:
+        conf_files = sorted(glob.glob(os.path.join(DEMOAPP_CONF_DIR, "*.json")))
+        logger.info("Loading multi-mode conf files from '{}': {}", DEMOAPP_CONF_DIR, conf_files)
+        if not conf_files:
+            logger.warn("DEMOAPP_MODE=multi but no .json files found in {}", DEMOAPP_CONF_DIR)
     for conf_file in conf_files:
         conf_app_name = os.path.splitext(os.path.basename(conf_file))[0]
         with open(conf_file) as f:
